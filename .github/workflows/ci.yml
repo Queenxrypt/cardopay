@@ -1,0 +1,47 @@
+
+name: CardoPay CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Aiken
+        uses: aiken-lang/setup-aiken@v1
+        with:
+          version: v1.1.24
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: off-chain/package-lock.json
+
+      - name: Set up just
+        uses: extractions/setup-just@v3
+
+      - name: Install Yaci DevKit
+        run: npm install -g @bloxbean/yaci-devkit@0.12.0
+
+      - name: Install off-chain dependencies
+        working-directory: off-chain
+        run: npm ci
+
+      - name: Build
+        run: just build
+
+      - name: Run tests
+        run: just test
